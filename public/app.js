@@ -24,7 +24,10 @@ const refreshBtn = document.getElementById('refresh-btn');
 const listContainer = document.getElementById('task-list');
 const tpl = document.getElementById('task-template');
 
-let treeData = [];
+const modal = document.getElementById('task-modal');
+const modalTitle = document.getElementById('modal-title');
+const openModalBtn = document.getElementById('open-task-modal-btn');
+const closeModalBtn = document.getElementById('close-modal-btn');
 
 function flatten(items, depth = 0, out = []) {
   for (const item of items) {
@@ -46,12 +49,7 @@ function toDatetimeLocal(iso) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
   const pad = (n) => String(n).padStart(2, '0');
-  const year = d.getFullYear();
-  const month = pad(d.getMonth() + 1);
-  const day = pad(d.getDate());
-  const hour = pad(d.getHours());
-  const min = pad(d.getMinutes());
-  return `${year}-${month}-${day}T${hour}:${min}`;
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
 async function api(path, options = {}) {
@@ -67,8 +65,8 @@ async function api(path, options = {}) {
   return res.json();
 }
 
-function fillParentOptions(items) {
-  const flat = flatten(items);
+function fillParentOptions(items, excludeId = null) {
+  const flat = flatten(items).filter((item) => item.id !== excludeId);
   const current = parentInput.value;
 
   parentInput.innerHTML = '<option value="">无（主任务）</option>';
@@ -82,6 +80,17 @@ function fillParentOptions(items) {
   parentInput.value = current;
 }
 
+function openModal() {
+  modal.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => titleInput.focus(), 0);
+}
+
+function closeModal() {
+  modal.classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
 function resetForm() {
   editingIdInput.value = '';
   titleInput.value = '';
@@ -91,10 +100,17 @@ function resetForm() {
   notesInput.value = '';
   parentInput.value = '';
   saveBtn.textContent = '新增任务';
-  cancelBtn.hidden = true;
+  modalTitle.textContent = '新增任务';
 }
 
-function applyEdit(task) {
+function prepareCreate(parentId = null) {
+  resetForm();
+  if (parentId) parentInput.value = String(parentId);
+  openModal();
+}
+
+function applyEdit(task, allItems) {
+  fillParentOptions(allItems, task.id);
   editingIdInput.value = String(task.id);
   titleInput.value = task.title || '';
   typeInput.value = task.type || 'todo';
@@ -103,11 +119,26 @@ function applyEdit(task) {
   notesInput.value = task.notes || '';
   parentInput.value = task.parentId ? String(task.parentId) : '';
   saveBtn.textContent = '保存修改';
-  cancelBtn.hidden = false;
-  titleInput.focus();
+  modalTitle.textContent = '编辑任务';
+  openModal();
 }
 
-function createTaskElement(task) {
+function formatTask(row) {
+  return {
+    id: row.id,
+    title: row.title,
+    type: row.type,
+    dueDate: row.dueDate,
+    status: row.status,
+    notes: row.notes,
+    parentId: row.parentId,
+    sortOrder: row.sortOrder,
+    collapsed: row.collapsed,
+    children: Array.isArray(row.children) ? row.children.map(formatTask) : [],
+  };
+}
+
+function createTaskElement(task, allItems) {
   const node = tpl.content.firstElementChild.cloneNode(true);
   const hasChildren = Array.isArray(task.children) && task.children.length > 0;
 
@@ -123,11 +154,11 @@ function createTaskElement(task) {
   ].join(' ｜ ');
   node.querySelector('.task-notes').textContent = task.notes || '（无备注）';
 
-  node.querySelector('.edit-btn').addEventListener('click', () => applyEdit(task));
+  node.querySelector('.edit-btn').addEventListener('click', () => applyEdit(task, allItems));
+
   node.querySelector('.subtask-btn').addEventListener('click', () => {
-    resetForm();
-    parentInput.value = String(task.id);
-    titleInput.focus();
+    fillParentOptions(allItems);
+    prepareCreate(task.id);
   });
 
   node.querySelector('.delete-btn').addEventListener('click', async () => {
@@ -148,7 +179,7 @@ function createTaskElement(task) {
   const childrenWrap = node.querySelector('.children');
   if (hasChildren && !task.collapsed) {
     for (const child of task.children) {
-      childrenWrap.appendChild(createTaskElement(child));
+      childrenWrap.appendChild(createTaskElement(child, allItems));
     }
   }
 
@@ -157,17 +188,18 @@ function createTaskElement(task) {
 
 async function loadTasks() {
   const { items } = await api('/api/tasks?tree=1', { method: 'GET' });
-  treeData = items;
+  const treeData = items.map(formatTask);
+
   fillParentOptions(treeData);
 
   listContainer.innerHTML = '';
-  if (!items.length) {
-    listContainer.textContent = '还没有任务，先加一条。';
+  if (!treeData.length) {
+    listContainer.textContent = '还没有任务，点右下角 + 新增。';
     return;
   }
 
-  for (const task of items) {
-    listContainer.appendChild(createTaskElement(task));
+  for (const task of treeData) {
+    listContainer.appendChild(createTaskElement(task, treeData));
   }
 }
 
@@ -202,10 +234,39 @@ form.addEventListener('submit', async (event) => {
   }
 
   resetForm();
+  closeModal();
   await loadTasks();
 });
 
-cancelBtn.addEventListener('click', resetForm);
+openModalBtn.addEventListener('click', () => {
+  fillParentOptions([]);
+  loadTasks().then(() => prepareCreate());
+});
+
+cancelBtn.addEventListener('click', () => {
+  resetForm();
+  closeModal();
+});
+
+closeModalBtn.addEventListener('click', () => {
+  resetForm();
+  closeModal();
+});
+
+modal.addEventListener('click', (event) => {
+  if (event.target === modal) {
+    resetForm();
+    closeModal();
+  }
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !modal.classList.contains('hidden')) {
+    resetForm();
+    closeModal();
+  }
+});
+
 refreshBtn.addEventListener('click', loadTasks);
 
 loadTasks().catch((err) => {

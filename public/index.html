@@ -9,7 +9,23 @@
   <body>
     <main class="layout">
       <section class="panel">
-        <h1>待办中心</h1>
+        <div class="list-header">
+          <h1>任务列表</h1>
+          <button id="refresh-btn" class="ghost">刷新</button>
+        </div>
+        <div id="task-list" class="task-list"></div>
+      </section>
+    </main>
+
+    <button id="open-task-modal-btn" class="fab" type="button" aria-label="新增任务">＋</button>
+
+    <div id="task-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-card">
+        <header class="modal-header">
+          <h2 id="modal-title">新增任务</h2>
+          <button id="close-modal-btn" class="ghost close-btn" type="button" aria-label="关闭">✕</button>
+        </header>
+
         <form id="task-form" class="form-grid">
           <input type="hidden" id="editing-id" />
           <label>
@@ -48,19 +64,11 @@
           </label>
           <div class="actions full">
             <button type="submit" id="save-btn">新增任务</button>
-            <button type="button" id="cancel-btn" class="ghost" hidden>取消编辑</button>
+            <button type="button" id="cancel-btn" class="ghost">取消</button>
           </div>
         </form>
-      </section>
-
-      <section class="panel">
-        <div class="list-header">
-          <h2>任务列表</h2>
-          <button id="refresh-btn" class="ghost">刷新</button>
-        </div>
-        <div id="task-list" class="task-list"></div>
-      </section>
-    </main>
+      </div>
+    </div>
 
     <template id="task-template">
       <article class="task-item">

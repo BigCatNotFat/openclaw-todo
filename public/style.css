@@ -19,12 +19,9 @@ body {
 }
 
 .layout {
-  max-width: 1100px;
+  max-width: 980px;
   margin: 20px auto;
-  padding: 0 12px;
-  display: grid;
-  gap: 14px;
-  grid-template-columns: 340px 1fr;
+  padding: 0 12px 80px;
 }
 
 .panel {
@@ -34,55 +31,13 @@ body {
   padding: 14px;
 }
 
-h1, h2 { margin: 0 0 10px; }
-
-.form-grid {
-  display: grid;
-  gap: 10px;
-}
-
-label {
-  display: grid;
-  gap: 6px;
-  font-size: 14px;
-}
-
-input, select, textarea, button {
-  font: inherit;
-  padding: 8px 10px;
-  border-radius: 8px;
-  border: 1px solid var(--line);
-}
-
-textarea { resize: vertical; }
-
-button {
-  cursor: pointer;
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #fff;
-}
-
-button.ghost {
-  background: transparent;
-  color: var(--text);
-}
-
-button.danger {
-  background: var(--danger);
-  border-color: var(--danger);
-}
-
-.actions {
-  display: flex;
-  gap: 8px;
-}
+h1, h2 { margin: 0; }
 
 .list-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .task-list {
@@ -140,10 +95,101 @@ button.danger {
   gap: 10px;
 }
 
-.full { grid-column: 1 / -1; }
+input, select, textarea, button {
+  font: inherit;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+}
 
-@media (max-width: 900px) {
-  .layout {
-    grid-template-columns: 1fr;
-  }
+button {
+  cursor: pointer;
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+button.ghost {
+  background: transparent;
+  color: var(--text);
+}
+
+button.danger {
+  background: var(--danger);
+  border-color: var(--danger);
+}
+
+.fab {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  font-size: 28px;
+  line-height: 1;
+  padding: 0;
+  box-shadow: 0 8px 20px rgba(56, 103, 255, 0.35);
+  z-index: 30;
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  z-index: 40;
+}
+
+.modal.hidden {
+  display: none;
+}
+
+.modal-card {
+  width: min(640px, 100%);
+  max-height: 90vh;
+  overflow: auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.close-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+}
+
+.form-grid {
+  display: grid;
+  gap: 10px;
+}
+
+label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+}
+
+textarea {
+  resize: vertical;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.full {
+  grid-column: 1 / -1;
 }
