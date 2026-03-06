@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OpenClaw Todo</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main class="layout">
+      <section class="panel">
+        <h1>待办中心</h1>
+        <form id="task-form" class="form-grid">
+          <input type="hidden" id="editing-id" />
+          <label>
+            名称
+            <input id="title" required placeholder="例如：准备周会汇报" />
+          </label>
+          <label>
+            类型
+            <select id="type">
+              <option value="todo">待办</option>
+              <option value="reminder">提醒</option>
+            </select>
+          </label>
+          <label>
+            截止日期（可选）
+            <input id="dueDate" type="datetime-local" />
+          </label>
+          <label>
+            状态
+            <select id="status">
+              <option value="pending">未开始</option>
+              <option value="in_progress">进行中</option>
+              <option value="done">已完成</option>
+              <option value="cancelled">已取消</option>
+            </select>
+          </label>
+          <label>
+            父任务（可选）
+            <select id="parentId">
+              <option value="">无（主任务）</option>
+            </select>
+          </label>
+          <label class="full">
+            备注
+            <textarea id="notes" rows="3" placeholder="补充说明"></textarea>
+          </label>
+          <div class="actions full">
+            <button type="submit" id="save-btn">新增任务</button>
+            <button type="button" id="cancel-btn" class="ghost" hidden>取消编辑</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="list-header">
+          <h2>任务列表</h2>
+          <button id="refresh-btn" class="ghost">刷新</button>
+        </div>
+        <div id="task-list" class="task-list"></div>
+      </section>
+    </main>
+
+    <template id="task-template">
+      <article class="task-item">
+        <header>
+          <button class="toggle" type="button"></button>
+          <div class="title-wrap">
+            <strong class="task-title"></strong>
+            <span class="task-meta"></span>
+          </div>
+        </header>
+        <p class="task-notes"></p>
+        <footer class="task-actions">
+          <button class="edit-btn" type="button">编辑</button>
+          <button class="subtask-btn" type="button">新增子任务</button>
+          <button class="delete-btn danger" type="button">删除</button>
+        </footer>
+        <section class="children"></section>
+      </article>
+    </template>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

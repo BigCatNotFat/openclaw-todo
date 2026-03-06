@@ -1,0 +1,24 @@
+{
+  "name": "openclaw-todo",
+  "version": "1.0.0",
+  "description": "Todo app with OpenClaw ingestion API and SQLite storage",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "db:init": "node scripts/init-db.js",
+    "openclaw:add": "node scripts/openclaw-add-task.js"
+  },
+  "keywords": [
+    "todo",
+    "openclaw",
+    "sqlite",
+    "express"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "better-sqlite3": "^11.9.1",
+    "express": "^4.21.2"
+  }
+}
